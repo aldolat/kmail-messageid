@@ -1,0 +1,123 @@
+# Italian translation for kmail-messageid (Message-ID Tools for KMail).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: kmail-messageid 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 08:54+0100\n"
+"PO-Revision-Date: 2026-11-28 12:00+0100\n"
+"Last-Translator: Aldo Latino <aldolat@gmail.com>\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: src/common/messageidutil.cpp
+#, kde-format
+msgid "The selected message has no Message-ID."
+msgstr "Il messaggio selezionato non ha un Message-ID."
+
+#: src/common/messageidutil.cpp
+#, kde-format
+msgid "Message-ID copied: %1"
+msgstr "Message-ID copiato: %1"
+
+#: src/common/messageidutil.cpp
+#, kde-format
+msgid "%1 Message-ID copied."
+msgid_plural "%1 Message-IDs copied."
+msgstr[0] "%1 Message-ID copiato."
+msgstr[1] "%1 Message-ID copiati."
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Copy Message-ID"
+msgstr "Copia Message-ID"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Copy the Message-ID of the selected message to the clipboard"
+msgstr "Copia negli appunti il Message-ID del messaggio selezionato"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgctxt "@action"
+msgid "Find by Message-ID"
+msgstr "Trova da Message-ID"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Find and select the message whose Message-ID is in the clipboard"
+msgstr "Trova e seleziona il messaggio il cui Message-ID è negli appunti"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "No message selected."
+msgstr "Nessun messaggio selezionato."
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "Unable to read the selected message: %1"
+msgstr "Impossibile leggere il messaggio selezionato: %1"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid ""
+"The clipboard does not contain a valid Message-ID.\n"
+"Enter the Message-ID to search for:"
+msgstr ""
+"Gli appunti non contengono un Message-ID valido.\n"
+"Inserire il Message-ID da cercare:"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgctxt "@title:window"
+msgid "Find by Message-ID"
+msgstr "Trova da Message-ID"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "\"%1\" is not a valid Message-ID."
+msgstr "«%1» non è un Message-ID valido."
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid ""
+"The text entered is not a valid Message-ID.\n"
+"Enter the Message-ID to search for:"
+msgstr ""
+"Il testo inserito non è un Message-ID valido.\n"
+"Inserire il Message-ID da cercare:"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "Searching for message %1…"
+msgstr "Ricerca del messaggio %1…"
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "Message %1 found."
+msgstr "Messaggio %1 trovato."
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "No message with Message-ID <b>%1</b> was found."
+msgstr "Nessun messaggio trovato con Message-ID <b>%1</b>."
+
+#: src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "The search failed: %1"
+msgstr "La ricerca non è riuscita: %1"
+
+#: src/mainview/messagelocator.cpp
+#, kde-format
+msgid ""
+"Unable to select the message in the list: opening it in a separate window."
+msgstr ""
+"Impossibile selezionare il messaggio nell'elenco: apertura in una finestra "
+"separata."

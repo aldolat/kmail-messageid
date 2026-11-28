@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Description": "Copy the Message-ID of a message and find a message by its Message-ID.",
+        "Description[it]": "Copia il Message-ID di un messaggio e trova un messaggio dal suo Message-ID.",
+        "EnabledByDefault": false,
+        "Name": "Message-ID Tools for KMail",
+        "Version": "1.0"
+    }
+}

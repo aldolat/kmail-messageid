@@ -1,0 +1,6 @@
+/build/
+packaging/arch/*
+!packaging/arch/PKGBUILD
+
+# Personal maintainer tools and notes
+/maintainer-tools/

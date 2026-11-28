@@ -1,0 +1,297 @@
+# Message-ID Tools for KMail
+
+If you spend your day in your inbox, with thousands of messages piling up, you
+know how hard it can be to find *that one* email again: the one with the quote,
+the contract, the instructions you need right now. Searching by sender, subject
+or keywords works, but it often returns dozens of results, and you still have to
+look for the right one.
+
+Every email has a unique identifier, its **Message-ID**. This plugin lets you
+copy it with one click and save it wherever you keep track of your work: a task
+in your task manager, a note, a calendar event, a spreadsheet. When you need
+that email again, copy the Message-ID back and press one button: KMail jumps
+straight to the folder containing the message and selects it, in an instant.
+
+Once enabled, the plugin does just two things:
+
+1. **Copy Message-ID**: copies the Message-ID of the selected message to the
+   clipboard.
+2. **Find by Message-ID**: reads the Message-ID from the clipboard, finds the
+   message, opens its folder and selects it in the message list.
+
+It works in KMail and in KMail inside Kontact.
+
+## Contents
+
+- [Installation](#installation)
+  - [From source (any distribution)](#from-source-any-distribution)
+  - [Arch Linux](#arch-linux)
+- [Usage](#usage)
+  - [Enabling the plugin](#enabling-the-plugin)
+  - [Copy Message-ID](#copy-message-id)
+  - [Find by Message-ID](#find-by-message-id)
+  - [Adding the buttons to the toolbar](#adding-the-buttons-to-the-toolbar)
+  - [Changing the keyboard shortcut](#changing-the-keyboard-shortcut)
+- [Search behaviour](#search-behaviour)
+- [Translations](#translations)
+- [Diagnostics](#diagnostics)
+- [How this plugin was made](#how-this-plugin-was-made)
+- [License](#license)
+
+## Installation
+
+The plugin is built against the KDE PIM libraries (KMail 26.08 or later).
+
+> **Rebuild after every KMail / KDE PIM update.** The KDE PIM plugin interface
+> is not stable between versions: if the plugin was built for an older version,
+> KMail silently ignores it.
+
+### From source (any distribution)
+
+Build requirements:
+
+- a C++ compiler with C++20 support (GCC or Clang) and `make`;
+- CMake 3.22 or later;
+- Extra CMake Modules (ECM) 6.10 or later;
+- gettext, to build the translations;
+- Qt 6.7 or later: Core, Gui, Widgets, DBus;
+- KDE Frameworks 6.10 or later: CoreAddons, I18n, XmlGui, WidgetsAddons, Mime
+  (KMime);
+- KDE PIM 26.08 or later: Akonadi, AkonadiMime, PimCommon, MessageList and
+  MessageViewer (the last two are part of messagelib).
+
+The development packages providing them are:
+
+- Debian:
+  ```sh
+  sudo apt install build-essential cmake extra-cmake-modules gettext \
+      qt6-base-dev libkf6coreaddons-dev libkf6i18n-dev libkf6xmlgui-dev \
+      libkf6widgetsaddons-dev libkf6mime-dev libakonadi-dev \
+      libakonadimime-dev libpimcommon-dev messagelib-dev
+  ```
+- Fedora:
+  ```sh
+  sudo dnf install gcc-c++ make cmake extra-cmake-modules gettext \
+      qt6-qtbase-devel kf6-kcoreaddons-devel kf6-ki18n-devel \
+      kf6-kxmlgui-devel kf6-kwidgetsaddons-devel kf6-kmime-devel \
+      akonadi-server-devel akonadi-mime-devel pimcommon-devel messagelib-devel
+  ```
+
+Your distribution must ship KDE PIM 26.08 or later.
+
+Then build and install:
+
+```sh
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+sudo cmake --install build
+```
+
+Then **restart KMail or Kontact**, so that it finds the new plugin, and enable
+it (see [Enabling the plugin](#enabling-the-plugin)). Make sure KMail has really
+quit (*File → Quit*, or Ctrl+Q): closing the window may leave it running in the
+system tray.
+
+### Arch Linux
+
+A `PKGBUILD` is provided, so the plugin is managed by pacman like any other
+package.
+
+Build requirements:
+
+- `base-devel` (provides `makepkg`, the compiler and `make`): it must already be
+  installed, `makepkg -s` does not install it;
+- build-only dependencies, installed automatically by `makepkg -s`: `cmake`,
+  `extra-cmake-modules`, `gettext`;
+- dependencies needed both to build and to run the plugin, also installed by
+  `makepkg -s`: `kmail`, `messagelib`, `pimcommon`, `akonadi`, `akonadi-mime`,
+  `kmime`, `ki18n`, `kxmlgui`, `kwidgetsaddons`, `kcoreaddons`, `qt6-base`.
+
+To build and install:
+
+```sh
+cd packaging/arch
+makepkg -si
+```
+
+`-s` installs the missing build dependencies, `-i` installs the package. Add
+`-c` to remove the build files afterwards, and `-f` to build again a version
+that was already built (for example after a KMail / KDE PIM update). Then
+restart KMail or Kontact and enable the plugin, as described above.
+
+`makepkg` also builds a second package, `kmail-messageid-debug`, which contains
+only the debug symbols: it is not needed to use the plugin and is useful only to
+analyse a crash (see [Diagnostics](#diagnostics)). With `-i` both packages are
+installed. If you don't want the debug package, either install only the main
+one:
+
+```sh
+makepkg -s
+sudo pacman -U kmail-messageid-<version>-x86_64.pkg.tar.zst
+```
+
+or remove it afterwards with `sudo pacman -R kmail-messageid-debug`.
+
+To uninstall:
+
+```sh
+sudo pacman -R kmail-messageid
+```
+
+## Usage
+
+### Enabling the plugin
+
+The plugin is **disabled after installation**. To enable it:
+
+1. Open *Settings → Configure KMail… → Plugins*.
+2. In the *Tools Plugins* group, check *Message-ID Tools for KMail*.
+3. Click *OK*, then **restart KMail or Kontact** (*File → Quit*, or Ctrl+Q, and
+   start it again).
+
+The restart is needed because KMail creates the commands of its plugins only at
+startup. For the same reason, after disabling the plugin its commands disappear
+only after a restart.
+
+### Copy Message-ID
+
+Available in:
+
+- the context menu of the **message list** (right click on a message);
+- the context menu of the **message itself**, both in the reading pane and in
+  the separate reader window opened by double-clicking a message;
+- the **Message** menu;
+- the keyboard shortcut **Ctrl+Alt+K** (in the main window).
+
+In the context menus the entry appears right after *Save As…*, below a
+separator. It does not appear in the context menus of links, images or selected
+text.
+
+### Find by Message-ID
+
+Available in:
+
+- the **Tools** menu, at the bottom of the list;
+- the keyboard shortcut **Ctrl+Alt+M**.
+
+If the clipboard does not contain a valid Message-ID, a small dialog asks you to
+type or paste it.
+
+### Adding the buttons to the toolbar
+
+The plugin does not add toolbar buttons by itself, so you can put them where you
+like:
+
+1. Open *Settings → Configure Toolbars…*.
+2. Make sure the main toolbar is selected in the list at the top.
+3. In the list of available actions, search for *Find by Message-ID* and *Copy
+   Message-ID* and move them to the toolbar with the arrow button (or drag
+   them), in the position you prefer. You can also add separators around them.
+4. Click *OK*.
+
+They can be moved or removed later in the same way. In Kontact, do this while
+the Mail component is active.
+
+### Changing the keyboard shortcut
+
+Open *Settings → Configure Keyboard Shortcuts…*, search for "Message-ID" and
+assign the shortcuts you prefer to *Find by Message-ID* and *Copy Message-ID*.
+
+## Search behaviour
+
+- It accepts `id@host`, `<id@host>`, `Message-ID: <id@host>` and
+  `mid:id%40host`; if the clipboard contains several lines, the first non-empty
+  one is used.
+- If the clipboard does not contain a valid Message-ID, it asks you to enter
+  one.
+- It first uses the Akonadi search index (instant); if indexing is disabled or
+  incomplete, it scans the headers of all folders (this can take a few seconds).
+- If the same message is in several folders, it prefers the copy that is not in
+  the Trash.
+- If it cannot select the message in the list (for example because it is hidden
+  by the quick search filter), it opens it in a separate window.
+
+## Translations
+
+The plugin is translated with gettext. The template with all the strings is
+`po/kmail_messageid.pot`; each language has its own
+`po/<language>/kmail_messageid.po`.
+
+Translations are welcome! To add a language:
+
+1. Fork the repository.
+2. Copy the template into the folder of your language, with exactly this file
+   name:
+   ```sh
+   mkdir -p po/de
+   cp po/kmail_messageid.pot po/de/kmail_messageid.po
+   ```
+   Use the plain language code (`de`, `fr`, `es`…); add the region only for
+   variants (`pt_BR`, `zh_TW`…).
+3. Translate the file with an editor such as
+   [Lokalize](https://apps.kde.org/lokalize/) or [Poedit](https://poedit.net/),
+   which also fill in the header (language, plural forms, `Last-Translator`).
+   Keep placeholders such as `%1` and tags such as `<b>` unchanged.
+4. Open a pull request containing only `po/<language>/kmail_messageid.po` or, if
+   you don't use git, open an issue and attach the `.po` file.
+
+To fix an existing translation, edit its `.po` file and open a pull request. If
+you don't use git, open an issue and attach the `.po` file.
+
+You **don't need to build the plugin**, nor to update the template yourself.
+The template in the repository is always up to date, so starting from it is
+enough; when the texts in the code change, the maintainer regenerates the
+template and realigns all `.po` files.
+
+## Diagnostics
+
+The plugin can write detailed messages about what it is doing: which message it
+found and in which folder, when it opens the folder and selects the message, and
+so on. They are **disabled by default** and are useful only when something does
+not work as expected, for example a message that is not found or not selected,
+or when reporting a bug.
+
+To enable them, quit KMail or Kontact completely (*File → Quit*), then start it
+from a terminal:
+
+```sh
+QT_LOGGING_RULES="org.kde.pim.kmail.messageid.debug=true" kontact
+```
+
+(use `kmail` instead of `kontact` if you run KMail on its own). Repeat the
+operation that does not work: the messages appear in the terminal, with lines
+such as `Indexed search returned 1 candidates` or `Locating item … in folder …`.
+Include them when you open an issue.
+
+If KMail was started without a terminal, the messages go to the systemd journal
+instead:
+
+```sh
+journalctl --user -b _COMM=kontact
+```
+
+Warnings (for example a failed search) are always written, even without enabling
+diagnostics.
+
+If KMail crashes, `coredumpctl list kontact` (or `kmail`) shows the recorded
+crashes and `coredumpctl info <PID>` shows the stack trace to attach to the bug
+report.
+
+On Arch Linux, for a more readable stack trace (function names and line numbers
+of the plugin instead of bare addresses such as `kmail_messageidplugin.so +
+0xe1d3`), install the `kmail-messageid-debug` package **of the same version** as
+the installed plugin (both are built by the same `makepkg` run), then reproduce
+the crash. Debug symbols from a different build do not match and are useless.
+
+## How this plugin was made
+
+This plugin was developed with the help of an AI assistant (Claude, by
+Anthropic). I defined what the plugin should do and how it should behave,
+made the design decisions, tested every version in my own KMail and reviewed
+the result; Claude wrote most of the code and the documentation under my
+direction.
+
+## License
+
+GPL-3.0-or-later: GNU General Public License, version 3 or (at your option) any
+later version. See [`LICENSE`](LICENSE) for the full text.

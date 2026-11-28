@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <PimCommon/GenericPlugin>
+#include <PimCommonAkonadi/GenericPluginInterface>
+
+#include <QVariant>
+
+class MessageIdPlugin : public PimCommon::GenericPlugin
+{
+    Q_OBJECT
+public:
+    explicit MessageIdPlugin(QObject *parent = nullptr, const QList<QVariant> & = {});
+    ~MessageIdPlugin() override;
+
+    [[nodiscard]] PimCommon::GenericPluginInterface *createInterface(QObject *parent = nullptr) override;
+};

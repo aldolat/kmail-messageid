@@ -1,0 +1,31 @@
+# Build and install from this directory with: makepkg -si
+#
+# The KDE PIM plugin ABI is not stable: rebuild (makepkg -sif) after every
+# KDE PIM / KMail update, otherwise KMail will not load the plugin.
+
+pkgname=kmail-messageid
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Message-ID Tools for KMail: copy the Message-ID of a message and find a message by its Message-ID"
+arch=('x86_64')
+license=('GPL-3.0-or-later')
+depends=('kmail' 'messagelib' 'pimcommon' 'akonadi' 'akonadi-mime' 'kmime'
+         'ki18n' 'kxmlgui' 'kwidgetsaddons' 'kcoreaddons' 'qt6-base')
+makedepends=('cmake' 'extra-cmake-modules' 'gettext')
+source=()
+sha256sums=()
+
+# Project root: two levels above this PKGBUILD (packaging/arch/)
+_projectdir="$(realpath "${startdir}/../..")"
+
+build() {
+    cmake -B build -S "${_projectdir}" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTING=OFF
+    cmake --build build
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+}
