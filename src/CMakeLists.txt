@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 # Message-ID Tools for KMail: a single KMail main window plugin providing
 #  - "Copy Message-ID" (message list, reading pane and reader window context menus, Message menu)

@@ -1,7 +1,7 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.22)
 
-project(kmail-messageid VERSION 1.0.0 DESCRIPTION "Message-ID Tools for KMail" LANGUAGES CXX)
+project(kmail-messageid VERSION 1.0.1 DESCRIPTION "Message-ID Tools for KMail" LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.7.0")
 set(KF_MIN_VERSION "6.10.0")

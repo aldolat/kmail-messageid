@@ -4,11 +4,11 @@
 # KDE PIM / KMail update, otherwise KMail will not load the plugin.
 
 pkgname=kmail-messageid
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Message-ID Tools for KMail: copy the Message-ID of a message and find a message by its Message-ID"
 arch=('x86_64')
-license=('GPL-3.0-or-later')
+license=('GPL-2.0-or-later')
 depends=('kmail' 'messagelib' 'pimcommon' 'akonadi' 'akonadi-mime' 'kmime'
          'ki18n' 'kxmlgui' 'kwidgetsaddons' 'kcoreaddons' 'qt6-base')
 makedepends=('cmake' 'extra-cmake-modules' 'gettext')

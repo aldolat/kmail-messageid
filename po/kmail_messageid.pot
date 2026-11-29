@@ -1,10 +1,10 @@
 # Translation template for kmail-messageid (Message-ID Tools for KMail).
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: kmail-messageid 1.0.0\n"
+"Project-Id-Version: kmail-messageid 1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
