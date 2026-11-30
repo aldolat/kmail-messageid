@@ -166,8 +166,9 @@ Available in:
 - the context menu of the **message list** (right click on a message);
 - the context menu of the **message itself**, both in the reading pane and in
   the separate reader window opened by double-clicking a message;
-- the **Message** menu;
-- the keyboard shortcut **Ctrl+Alt+K** (in the main window);
+- the **Message** menu, in the main window and in the separate reader window;
+- the keyboard shortcut **Ctrl+Alt+K**, in the main window and in the separate
+  reader window;
 - the **toolbar** button, if
   [added manually](#adding-the-buttons-to-the-toolbar).
 
@@ -201,6 +202,9 @@ like:
 
 They can be moved or removed later in the same way. In Kontact, do this while
 the Mail component is active.
+
+The separate reader window has its own toolbar: to add *Copy Message-ID* there,
+use *Settings → Configure Toolbars…* in that window.
 
 ### Changing the keyboard shortcut
 

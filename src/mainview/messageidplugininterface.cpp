@@ -16,6 +16,7 @@
 #include <KMessageBox>
 #include <KXMLGUIClient>
 #include <KXMLGUIFactory>
+#include <KXmlGuiWindow>
 
 #include <QAction>
 #include <QApplication>
@@ -34,6 +35,11 @@ namespace
 constexpr auto kCopyActionName = "kmail_copy_message_id";
 constexpr auto kFindActionName = "kmail_find_message_by_id";
 constexpr auto kMessageListMenu = "akonadi_messagelist_contextmenu";
+// Separate reader window (KMReaderMainWin): its XMLGUI file has an empty
+// action list for plugins at the bottom of the Message menu.
+constexpr auto kReaderWindowClass = "KMReaderMainWin";
+constexpr auto kReaderPluginList = "kmail_plugins_message";
+constexpr auto kReaderSetupProperty = "_kmail_messageid_setup";
 constexpr int kMaxAttachAttempts = 120; // ~2 minutes at 1 s
 }
 
@@ -78,23 +84,6 @@ void MessageIdPluginInterface::createAction(KActionCollection *ac)
     ac->setDefaultShortcut(mFindAction, QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_M));
     connect(mFindAction, &QAction::triggered, this, &MessageIdPluginInterface::findFromClipboard);
     addActionType(PimCommon::ActionType(mFindAction, PimCommon::ActionType::Tools));
-
-    // Not in the action collection on purpose (no duplicate in toolbar/shortcut lists)
-    mReaderCopyAction = new QAction(mCopyAction->icon(), mCopyAction->text(), this);
-    mReaderCopyAction->setToolTip(mCopyAction->toolTip());
-    connect(mReaderCopyAction, &QAction::triggered, this, [this]() {
-        QStringList ids;
-        auto viewer = mReaderWindow ? mReaderWindow->findChild<MessageViewer::Viewer *>() : nullptr;
-        if (viewer) {
-            if (const auto msg = viewer->message()) {
-                const KMime::Headers::MessageID *header = std::as_const(*msg).messageID();
-                if (header && !header->identifier().isEmpty()) {
-                    ids << QString::fromUtf8(header->identifier());
-                }
-            }
-        }
-        MessageIdUtil::copyToClipboard(ids);
-    });
 
     scheduleAttach(0);
 }
@@ -364,9 +353,61 @@ void MessageIdPluginInterface::addToMainReaderMenu(QMenu *menu)
     (void)insertAfterSaveAs(menu);
 }
 
+void MessageIdPluginInterface::setupReaderWindow(KXmlGuiWindow *window)
+{
+    // Called while the window is still being constructed, before its
+    // setupGUI(): the action must already be in the window's collection so
+    // that the toolbar layout and shortcuts saved by the user are applied.
+    // Do NOT call into the viewer here (it may still be under construction).
+    window->setProperty(kReaderSetupProperty, true);
+
+    // Created without parent and named before being reparented: setParent()
+    // sends ChildAdded to the window, which comes back to our event filter.
+    auto action = new QAction(QIcon::fromTheme(u"edit-copy"_s), i18nc("@action", "Copy Message-ID"));
+    action->setToolTip(i18nc("@info:tooltip", "Copy the Message-ID of the selected message to the clipboard"));
+    action->setObjectName(QLatin1StringView(kCopyActionName));
+    action->setParent(window);
+    window->actionCollection()->addAction(QLatin1StringView(kCopyActionName), action);
+    window->actionCollection()->setDefaultShortcut(action, QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_K));
+
+    QPointer<KXmlGuiWindow> win(window);
+    connect(action, &QAction::triggered, this, [win]() {
+        QStringList ids;
+        auto viewer = win ? win->findChild<MessageViewer::Viewer *>() : nullptr;
+        if (viewer) {
+            if (const auto msg = viewer->message()) {
+                const KMime::Headers::MessageID *header = std::as_const(*msg).messageID();
+                if (header && !header->identifier().isEmpty()) {
+                    ids << QString::fromUtf8(header->identifier());
+                }
+            }
+        }
+        MessageIdUtil::copyToClipboard(ids);
+    });
+
+    // Message menu: (re)plug our action list every time the window's GUI is
+    // built (setupGUI() now, createGUI() after "Configure Toolbars").
+    connect(window->guiFactory(), &KXMLGUIFactory::clientAdded, action, [win, action](KXMLGUIClient *client) {
+        if (!win || client != win.data()) {
+            return;
+        }
+        QTimer::singleShot(0, action, [win, action]() {
+            if (win && win->factory()) {
+                win->plugActionList(QLatin1StringView(kReaderPluginList), {action});
+            }
+        });
+    });
+}
+
+QAction *MessageIdPluginInterface::readerWindowAction(QWidget *window)
+{
+    return window ? window->findChild<QAction *>(QLatin1StringView(kCopyActionName), Qt::FindDirectChildrenOnly) : nullptr;
+}
+
 void MessageIdPluginInterface::addToSeparateReaderMenu(QMenu *menu, QWidget *window)
 {
-    if (!mReaderCopyAction || menu->actions().contains(mReaderCopyAction)) {
+    QAction *copyAction = readerWindowAction(window);
+    if (!copyAction || menu->actions().contains(copyAction)) {
         return;
     }
     // The message popup of a reader window contains the viewer's "Save Message…"
@@ -375,9 +416,7 @@ void MessageIdPluginInterface::addToSeparateReaderMenu(QMenu *menu, QWidget *win
     const QList<QAction *> actions = menu->actions();
     for (QAction *action : actions) {
         if (action->objectName() == "save_message"_L1) {
-            if (insertAfter(menu, action, mReaderCopyAction)) {
-                mReaderWindow = window;
-            }
+            (void)insertAfter(menu, action, copyAction);
             return;
         }
     }
@@ -385,7 +424,14 @@ void MessageIdPluginInterface::addToSeparateReaderMenu(QMenu *menu, QWidget *win
 
 bool MessageIdPluginInterface::eventFilter(QObject *watched, QEvent *event)
 {
-    if (event->type() == QEvent::ChildPolished && watched->isWidgetType()) {
+    if (event->type() == QEvent::ChildAdded && watched->isWidgetType() && watched->inherits(kReaderWindowClass)
+        && !watched->property(kReaderSetupProperty).toBool()) {
+        // The first children of a reader window are added in its constructor,
+        // before its GUI is built (base class parts give a different class name).
+        if (auto window = qobject_cast<KXmlGuiWindow *>(watched)) {
+            setupReaderWindow(window);
+        }
+    } else if (event->type() == QEvent::ChildPolished && watched->isWidgetType()) {
         auto menu = qobject_cast<QMenu *>(static_cast<QChildEvent *>(event)->child());
         if (menu) {
             if (watched == mMainWidget) {

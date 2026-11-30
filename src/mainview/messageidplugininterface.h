@@ -10,6 +10,7 @@
 
 class KActionCollection;
 class KXMLGUIFactory;
+class KXmlGuiWindow;
 class QAction;
 class QMenu;
 class MessageLocator;
@@ -48,6 +49,12 @@ private:
     // they get polished, i.e. right before they are shown and sized.
     void addToMainReaderMenu(QMenu *menu);
     void addToSeparateReaderMenu(QMenu *menu, QWidget *window);
+
+    // Separate reader windows have their own action collection and XMLGUI:
+    // each one gets its own "Copy Message-ID" action (Message menu, toolbar,
+    // shortcut, context menu), owned by the window.
+    void setupReaderWindow(KXmlGuiWindow *window);
+    [[nodiscard]] static QAction *readerWindowAction(QWidget *window);
     [[nodiscard]] bool insertAfter(QMenu *menu, QAction *anchor, QAction *action);
     void insertWithSeparator(QMenu *menu, QAction *before, QAction *action);
 
@@ -60,12 +67,6 @@ private:
     QPointer<QWidget> mMainWidget;
     QAction *mCopyAction = nullptr;
     QAction *mFindAction = nullptr;
-    // Used in separate reader windows: copies the message shown in mReaderWindow.
-    // The viewer is looked up only when the action is triggered: menus are also
-    // polished while a viewer is still being constructed, and touching it then
-    // crashes.
-    QAction *mReaderCopyAction = nullptr;
-    QPointer<QWidget> mReaderWindow;
     QPointer<KXMLGUIFactory> mConnectedFactory;
     int mAttachAttempts = 0;
     bool mAttachScheduled = false;

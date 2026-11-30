@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: kmail-messageid 1.0.1\n"
+"Project-Id-Version: kmail-messageid 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-28 08:54+0100\n"
 "PO-Revision-Date: 2026-11-28 12:00+0100\n"
