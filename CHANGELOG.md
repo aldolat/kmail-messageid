@@ -8,6 +8,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- *Find by Message-ID* also accepts a Message-ID preceded by `mailto:`, as
+  given back by applications that turn a pasted Message-ID into an e-mail
+  link.
+- README: the build commands must be run from the root of the source tree,
+  not from `src/`.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
@@ -62,7 +72,8 @@ and this project adheres to
 - Italian translation.
 - PKGBUILD for Arch Linux.
 
-[Unreleased]: https://github.com/aldolat/kmail-messageid/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/aldolat/kmail-messageid/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/aldolat/kmail-messageid/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/aldolat/kmail-messageid/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/aldolat/kmail-messageid/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/aldolat/kmail-messageid/releases/tag/v1.0.0

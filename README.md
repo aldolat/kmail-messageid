@@ -84,7 +84,8 @@ The development packages providing them are:
 
 Your distribution must ship KDE PIM 26.08 or later.
 
-Then build and install:
+Then build and install. Run these commands from the root of the source tree
+(the folder containing `README.md`), not from `src/`:
 
 ```sh
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
@@ -213,9 +214,10 @@ assign the shortcuts you prefer to *Find by Message-ID* and *Copy Message-ID*.
 
 ## Search behaviour
 
-- It accepts `id@host`, `<id@host>`, `Message-ID: <id@host>` and
-  `mid:id%40host`; if the clipboard contains several lines, the first non-empty
-  one is used.
+- It accepts `id@host`, `<id@host>`, `Message-ID: <id@host>`,
+  `mid:id%40host` and `mailto:id@host` (some applications, such as to-do list
+  managers, turn a pasted Message-ID into an e-mail link); if the clipboard
+  contains several lines, the first non-empty one is used.
 - If the clipboard does not contain a valid Message-ID, it asks you to enter
   one.
 - It first uses the Akonadi search index (instant); if indexing is disabled or
