@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kmail-messageid 1.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:54+0100\n"
+"POT-Creation-Date: 2026-12-26 14:17+0100\n"
 "PO-Revision-Date: 2026-11-28 12:00+0100\n"
 "Last-Translator: Aldo Latino <aldolat@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -30,6 +30,22 @@ msgid "%1 Message-ID copied."
 msgid_plural "%1 Message-IDs copied."
 msgstr[0] "%1 Message-ID copiato."
 msgstr[1] "%1 Message-ID copiati."
+
+#: src/mainview/messageidconfiguredialog.cpp
+#, kde-format
+msgctxt "@option:check"
+msgid "Copy the Message-ID with the \"mid:\" prefix"
+msgstr "Copia il Message-ID con il prefisso «mid:»"
+
+#: src/mainview/messageidconfiguredialog.cpp
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Copy \"mid:id@host\", the standard form for links to messages, instead of "
+"\"id@host\""
+msgstr ""
+"Copia «mid:id@host», la forma standard per i collegamenti ai messaggi, "
+"invece di «id@host»"
 
 #: src/mainview/messageidplugininterface.cpp
 #, kde-format

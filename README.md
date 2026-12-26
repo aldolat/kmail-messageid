@@ -29,6 +29,7 @@ It works in KMail and in KMail inside Kontact.
 - [Usage](#usage)
   - [Enabling the plugin](#enabling-the-plugin)
   - [Copy Message-ID](#copy-message-id)
+  - [Copying with or without the mid: prefix](#copying-with-or-without-the-mid-prefix)
   - [Find by Message-ID](#find-by-message-id)
   - [Adding the buttons to the toolbar](#adding-the-buttons-to-the-toolbar)
   - [Changing the keyboard shortcut](#changing-the-keyboard-shortcut)
@@ -60,8 +61,8 @@ Build requirements:
 - Extra CMake Modules (ECM) 6.10 or later;
 - gettext, to build the translations;
 - Qt 6.7 or later: Core, Gui, Widgets, DBus;
-- KDE Frameworks 6.10 or later: CoreAddons, I18n, XmlGui, WidgetsAddons, Mime
-  (KMime);
+- KDE Frameworks 6.10 or later: Config, CoreAddons, I18n, XmlGui,
+  WidgetsAddons, Mime (KMime);
 - KDE PIM 26.08 or later: Akonadi, AkonadiMime, PimCommon, MessageList and
   MessageViewer (the last two are part of messagelib).
 
@@ -70,15 +71,15 @@ The development packages providing them are:
 - Debian:
   ```sh
   sudo apt install build-essential cmake extra-cmake-modules gettext \
-      qt6-base-dev libkf6coreaddons-dev libkf6i18n-dev libkf6xmlgui-dev \
-      libkf6widgetsaddons-dev libkf6mime-dev libakonadi-dev \
+      qt6-base-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev \
+      libkf6xmlgui-dev libkf6widgetsaddons-dev libkf6mime-dev libakonadi-dev \
       libakonadimime-dev libpimcommon-dev messagelib-dev
   ```
 - Fedora:
   ```sh
   sudo dnf install gcc-c++ make cmake extra-cmake-modules gettext \
-      qt6-qtbase-devel kf6-kcoreaddons-devel kf6-ki18n-devel \
-      kf6-kxmlgui-devel kf6-kwidgetsaddons-devel kf6-kmime-devel \
+      qt6-qtbase-devel kf6-kconfig-devel kf6-kcoreaddons-devel \
+      kf6-ki18n-devel kf6-kxmlgui-devel kf6-kwidgetsaddons-devel kf6-kmime-devel \
       akonadi-server-devel akonadi-mime-devel pimcommon-devel messagelib-devel
   ```
 
@@ -111,7 +112,8 @@ Build requirements:
   `extra-cmake-modules`, `gettext`;
 - dependencies needed both to build and to run the plugin, also installed by
   `makepkg -s`: `kmail`, `messagelib`, `pimcommon`, `akonadi`, `akonadi-mime`,
-  `kmime`, `ki18n`, `kxmlgui`, `kwidgetsaddons`, `kcoreaddons`, `qt6-base`.
+  `kmime`, `ki18n`, `kxmlgui`, `kwidgetsaddons`, `kcoreaddons`, `kconfig`,
+  `qt6-base`.
 
 To build and install:
 
@@ -176,6 +178,20 @@ Available in:
 In the context menus the entry appears right after *Save As…*, below a
 separator. It does not appear in the context menus of links, images or selected
 text.
+
+### Copying with or without the mid: prefix
+
+By default the Message-ID is copied with the `mid:` prefix, for example
+`mid:id@host`: this is the standard form for links to messages
+([RFC 2392](https://www.rfc-editor.org/rfc/rfc2392)). To copy the bare
+Message-ID (`id@host`) instead:
+
+1. Open *Settings → Configure KMail… → Plugins*.
+2. Select *Message-ID Tools for KMail* and click the configure button.
+3. Uncheck *Copy the Message-ID with the "mid:" prefix* and click *OK*.
+
+The change takes effect immediately, without restarting KMail. *Find by
+Message-ID* accepts both forms.
 
 ### Find by Message-ID
 
@@ -266,11 +282,12 @@ again).
 
 ### Cleaning up the configuration
 
-The plugin has no configuration file of its own. KMail keeps a few references
-to it, which are harmless once the plugin is uninstalled: KMail ignores them.
-To remove them anyway, quit KMail or Kontact first (otherwise it may write them
+The plugin stores its only setting in `~/.config/kmail_messageidrc`, which
+exists only if you changed it. KMail also keeps a few references to the plugin.
+They are all harmless once the plugin is uninstalled. To remove them anyway, quit KMail or Kontact first (otherwise it may write them
 back on exit), then:
 
+- `~/.config/kmail_messageidrc`: delete the file.
 - `~/.config/pimpluginsrc`: in the `[GenericPlugin-kmail]` group, remove
   `kmail_messageidplugin` from the `kmailPluginEnabled` line (or from
   `kmailPluginDisabled`, if you disabled the plugin), keeping the other names

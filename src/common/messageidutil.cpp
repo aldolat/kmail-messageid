@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "messageidutil.h"
+#include "messageidsettings.h"
 
 #include <KLocalizedString>
 #include <PimCommon/BroadcastStatus>
@@ -55,15 +56,28 @@ bool MessageIdUtil::looksValid(const QString &id)
     return id.contains(u'@');
 }
 
+QString MessageIdUtil::toMidUrl(const QString &id)
+{
+    // '/' must be encoded: in a "mid:" URL it introduces a Content-ID.
+    // Parentheses too, so that the URL can be used in a Markdown link.
+    return "mid:"_L1 + QString::fromLatin1(QUrl::toPercentEncoding(id, "@!$&'*+,;=:"));
+}
+
 void MessageIdUtil::copyToClipboard(const QStringList &ids)
 {
     if (ids.isEmpty()) {
         showStatus(i18n("The selected message has no Message-ID."));
         return;
     }
-    QGuiApplication::clipboard()->setText(ids.join(u'\n'), QClipboard::Clipboard);
+    QStringList texts = ids;
+    if (MessageIdSettings::copyWithMidPrefix()) {
+        for (QString &text : texts) {
+            text = toMidUrl(text);
+        }
+    }
+    QGuiApplication::clipboard()->setText(texts.join(u'\n'), QClipboard::Clipboard);
     if (ids.size() == 1) {
-        showStatus(i18n("Message-ID copied: %1", ids.first()));
+        showStatus(i18n("Message-ID copied: %1", texts.first()));
     } else {
         showStatus(i18np("%1 Message-ID copied.", "%1 Message-IDs copied.", ids.size()));
     }

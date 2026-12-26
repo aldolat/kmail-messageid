@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Setting to choose whether *Copy Message-ID* copies the Message-ID with the
+  `mid:` prefix (`mid:id@host`, the standard form for links to messages) or
+  without it (*Settings → Configure KMail… → Plugins*).
+
+### Changed
+
+- *Copy Message-ID* now adds the `mid:` prefix by default. To get the bare
+  Message-ID as before, uncheck the new setting.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added
