@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: kmail-messageid 1.2.0\n"
+"Project-Id-Version: kmail-messageid 1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:17+0100\n"
+"POT-Creation-Date: 2026-12-26 12:53+0100\n"
 "PO-Revision-Date: 2026-11-28 12:00+0100\n"
 "Last-Translator: Aldo Latino <aldolat@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -30,6 +30,33 @@ msgid "%1 Message-ID copied."
 msgid_plural "%1 Message-IDs copied."
 msgstr[0] "%1 Message-ID copiato."
 msgstr[1] "%1 Message-ID copiati."
+
+#: src/linkhandler/main.cpp
+#, kde-format
+msgid "This program opens links to messages, such as \"mid:id@host\"."
+msgstr "Questo programma apre i collegamenti ai messaggi, come «mid:id@host»."
+
+#: src/linkhandler/main.cpp
+#, kde-format
+msgid "Unable to start KMail."
+msgstr "Impossibile avviare KMail."
+
+#: src/linkhandler/main.cpp
+#, kde-format
+msgid ""
+"KMail is not responding. Make sure that the Message-ID Tools for KMail "
+"plugin is enabled in the KMail settings."
+msgstr "KMail non risponde. Assicurarsi che il plugin Message-ID Tools for KMail sia abilitato nelle impostazioni di KMail."
+
+#: src/linkhandler/main.cpp
+#, kde-format
+msgid "Unable to communicate with KMail: %1"
+msgstr "Impossibile comunicare con KMail: %1"
+
+#: src/linkhandler/main.cpp src/mainview/messageidplugininterface.cpp
+#, kde-format
+msgid "\"%1\" is not a valid Message-ID."
+msgstr "«%1» non è un Message-ID valido."
 
 #: src/mainview/messageidconfiguredialog.cpp
 #, kde-format
@@ -95,11 +122,6 @@ msgstr ""
 msgctxt "@title:window"
 msgid "Find by Message-ID"
 msgstr "Trova da Message-ID"
-
-#: src/mainview/messageidplugininterface.cpp
-#, kde-format
-msgid "\"%1\" is not a valid Message-ID."
-msgstr "«%1» non è un Message-ID valido."
 
 #: src/mainview/messageidplugininterface.cpp
 #, kde-format

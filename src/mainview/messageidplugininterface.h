@@ -5,6 +5,7 @@
 
 #include <Akonadi/Item>
 
+#include <QElapsedTimer>
 #include <QPointer>
 #include <QWidget>
 
@@ -36,6 +37,7 @@ private:
     void copySelectedMessageIds();
     void findFromClipboard();
     void startSearch(const QString &messageId);
+    void openLink(const QString &messageId);
     [[nodiscard]] QString askForMessageId(const QString &initialText);
 
     // The message list context menu is defined in KMail's XMLGUI file and has
@@ -71,6 +73,8 @@ private:
     int mAttachAttempts = 0;
     bool mAttachScheduled = false;
     bool mSearchRunning = false;
+    QString mPendingLink; // requested while another search was running
+    QElapsedTimer mSinceStart;
 
     Akonadi::Item::List mItems;
     QPointer<MessageLocator> mLocator;

@@ -28,7 +28,13 @@ QString MessageIdUtil::normalize(const QString &input)
     }
     if (id.startsWith("mid:"_L1, Qt::CaseInsensitive)) {
         // RFC 2392 "mid:" URL, the id is percent-encoded
-        id = QUrl::fromPercentEncoding(id.mid(4).toUtf8()).trimmed();
+        id = id.mid(4);
+        // "mid:message-id/content-id" refers to a part of the message
+        const qsizetype slash = id.indexOf(u'/');
+        if (slash > 0 && QUrl::fromPercentEncoding(id.left(slash).toUtf8()).contains(u'@')) {
+            id.truncate(slash);
+        }
+        id = QUrl::fromPercentEncoding(id.toUtf8()).trimmed();
     } else if (id.startsWith("mailto:"_L1, Qt::CaseInsensitive)) {
         // Some applications turn "id@host" into a mailto: link when it is
         // pasted and give it back with the scheme (RFC 6068, percent-encoded)

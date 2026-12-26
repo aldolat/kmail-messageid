@@ -31,6 +31,7 @@ It works in KMail and in KMail inside Kontact.
   - [Copy Message-ID](#copy-message-id)
   - [Copying with or without the mid: prefix](#copying-with-or-without-the-mid-prefix)
   - [Find by Message-ID](#find-by-message-id)
+  - [Opening mid: links](#opening-mid-links)
   - [Adding the buttons to the toolbar](#adding-the-buttons-to-the-toolbar)
   - [Changing the keyboard shortcut](#changing-the-keyboard-shortcut)
 - [Search behaviour](#search-behaviour)
@@ -205,6 +206,29 @@ Available in:
 If the clipboard does not contain a valid Message-ID, a small dialog asks you to
 type or paste it.
 
+### Opening mid: links
+
+The plugin also registers itself as the handler of `mid:` links: clicking one
+in another application opens the message in KMail, as *Find by Message-ID* does.
+If KMail is not running, Kontact is started (or KMail, if Kontact is not
+installed). The plugin must be [enabled](#enabling-the-plugin).
+
+Each application decides whether to show `mid:` as a link. In applications that
+support Markdown, such as Obsidian, write a link and paste the copied text
+between the parentheses:
+
+```markdown
+[Quote from the plumber](mid:id@host)
+```
+
+You can test it from a terminal with `xdg-open "mid:id@host"`. If another
+program opens these links, choose *Message-ID Tools for KMail* for
+`x-scheme-handler/mid`:
+
+```sh
+xdg-mime default io.github.aldolat.kmail_messageid.desktop x-scheme-handler/mid
+```
+
 ### Adding the buttons to the toolbar
 
 The plugin does not add toolbar buttons by itself, so you can put them where you
@@ -274,8 +298,9 @@ be removed from there.
   `kmail_messageidplugin.so`, in the `pim6/kmail/mainview` folder of the Qt 6
   plugins (for example `/usr/lib/qt6/plugins/pim6/kmail/mainview/` on Arch and
   Fedora, `/usr/lib/x86_64-linux-gnu/qt6/plugins/pim6/kmail/mainview/` on
-  Debian), and the translations
-  `/usr/share/locale/<language>/LC_MESSAGES/kmail_messageid.mo`.
+  Debian), the link handler `/usr/bin/kmail-messageid-open` with
+  `/usr/share/applications/io.github.aldolat.kmail_messageid.desktop`, and the
+  translations `/usr/share/locale/<language>/LC_MESSAGES/kmail_messageid.mo`.
 
 Then **restart KMail or Kontact** (*File → Quit*, or Ctrl+Q, and start it
 again).

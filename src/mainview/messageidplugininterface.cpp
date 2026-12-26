@@ -2,6 +2,7 @@
 #include "messageidplugininterface.h"
 #include "messagefinder.h"
 #include "messageid_debug.h"
+#include "messageidservice.h"
 #include "messageidutil.h"
 #include "messagelocator.h"
 
@@ -28,6 +29,8 @@
 #include <QMenu>
 #include <QTimer>
 
+#include <utility>
+
 using namespace Qt::Literals::StringLiterals;
 
 namespace
@@ -40,6 +43,8 @@ constexpr auto kMessageListMenu = "akonadi_messagelist_contextmenu";
 constexpr auto kReaderWindowClass = "KMReaderMainWin";
 constexpr auto kReaderPluginList = "kmail_plugins_message";
 constexpr auto kReaderSetupProperty = "_kmail_messageid_setup";
+// KMail restores its last folder asynchronously after starting
+constexpr int kStartupMs = 60000;
 constexpr int kMaxAttachAttempts = 120; // ~2 minutes at 1 s
 }
 
@@ -86,6 +91,11 @@ void MessageIdPluginInterface::createAction(KActionCollection *ac)
     addActionType(PimCommon::ActionType(mFindAction, PimCommon::ActionType::Tools));
 
     scheduleAttach(0);
+
+    mSinceStart.start();
+    auto service = new MessageIdService(this);
+    // Queued: reply to the caller first, dialogs may follow
+    connect(service, &MessageIdService::openRequested, this, &MessageIdPluginInterface::openLink, Qt::QueuedConnection);
 }
 
 PimCommon::GenericPluginInterface::RequireTypes MessageIdPluginInterface::requiresFeatures() const
@@ -192,6 +202,15 @@ void MessageIdPluginInterface::findFromClipboard()
     startSearch(id);
 }
 
+void MessageIdPluginInterface::openLink(const QString &messageId)
+{
+    if (mSearchRunning) {
+        mPendingLink = messageId; // the last link clicked wins
+        return;
+    }
+    startSearch(messageId);
+}
+
 void MessageIdPluginInterface::startSearch(const QString &messageId)
 {
     mSearchRunning = true;
@@ -204,6 +223,13 @@ void MessageIdPluginInterface::startSearch(const QString &messageId)
         mSearchRunning = false;
         mFindAction->setEnabled(true);
         QApplication::restoreOverrideCursor();
+        if (!mPendingLink.isEmpty()) {
+            QTimer::singleShot(0, this, [this]() {
+                if (!mPendingLink.isEmpty()) {
+                    openLink(std::exchange(mPendingLink, QString()));
+                }
+            });
+        }
     };
 
     connect(finder, &MessageFinder::found, this, [this, finish, messageId](const Akonadi::Item &item) {
@@ -217,7 +243,7 @@ void MessageIdPluginInterface::startSearch(const QString &messageId)
             mLocator->deleteLater();
         }
         mLocator = new MessageLocator(mMainWidget.data(), this);
-        mLocator->locate(item, foundText);
+        mLocator->locate(item, foundText, mSinceStart.elapsed() < kStartupMs);
     });
     connect(finder, &MessageFinder::notFound, this, [this, finish, messageId]() {
         finish();

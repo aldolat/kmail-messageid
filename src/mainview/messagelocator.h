@@ -37,7 +37,9 @@ public:
 
     /// \a statusText is shown in the status bar again when the message list
     /// overwrites it ("Ready") after loading the target folder.
-    void locate(const Akonadi::Item &item, const QString &statusText = {});
+    /// \a startingUp: KMail has just started, so be more patient and go back to
+    /// the target folder if KMail itself moves away from it.
+    void locate(const Akonadi::Item &item, const QString &statusText = {}, bool startingUp = false);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -60,9 +62,12 @@ private:
     Akonadi::Item mItem;
     QTimer mPollTimer;
     QElapsedTimer mElapsed; // since locate()
+    QElapsedTimer mSinceOpen; // since the last request to open the folder
     QElapsedTimer mQuiet; // since the last change of the message list model
     QPointer<const QAbstractItemModel> mWatchedModel;
     bool mSelectedOnce = false;
     bool mFilterInstalled = false;
+    bool mStartingUp = false;
+    bool mUserActed = false;
     bool mFinished = false;
 };

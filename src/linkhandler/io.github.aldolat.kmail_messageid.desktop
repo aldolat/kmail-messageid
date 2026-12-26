@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Message-ID Tools for KMail
+Comment=Open links to messages in KMail
+Comment[it]=Apre in KMail i collegamenti ai messaggi
+Exec=kmail-messageid-open %u
+Icon=kmail
+NoDisplay=true
+MimeType=x-scheme-handler/mid;

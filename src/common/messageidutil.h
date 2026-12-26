@@ -8,7 +8,7 @@ namespace MessageIdUtil
 {
 /// Cleans up a Message-ID typed or pasted by the user:
 /// trims whitespace, removes a leading "Message-ID:" or "mid:" prefix,
-/// percent-decoding for "mid:" URLs and the surrounding angle brackets.
+/// percent-decoding for "mid:" URLs (dropping any Content-ID part) and the surrounding angle brackets.
 /// Only the first non-empty line is considered.
 [[nodiscard]] QString normalize(const QString &input);
 

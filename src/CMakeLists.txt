@@ -15,6 +15,8 @@ target_sources(kmail_messageidplugin PRIVATE
     mainview/messageidplugin.h
     mainview/messageidplugininterface.cpp
     mainview/messageidplugininterface.h
+    mainview/messageidservice.cpp
+    mainview/messageidservice.h
     mainview/messagefinder.cpp
     mainview/messagefinder.h
     mainview/messagelocator.cpp
@@ -41,3 +43,5 @@ target_link_libraries(kmail_messageidplugin
     KPim6::MessageList
     KPim6::MessageViewer
 )
+
+add_subdirectory(linkhandler)

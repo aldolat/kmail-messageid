@@ -29,6 +29,10 @@ namespace
 constexpr int kPollIntervalMs = 150;
 constexpr int kTimeoutMs = 30000;
 constexpr int kSettleMs = 1500; // keep the selection while the folder is still loading
+constexpr int kReopenMs = 1000; // KMail ignores folders it has not loaded yet: ask again
+// Right after KMail has started: it may still restore the last folder used
+constexpr int kStartupTimeoutMs = 60000;
+constexpr int kStartupSettleMs = 5000;
 
 // Our own process exports KMail's D-Bus interface: talk to it through our
 // unique bus name so this works both in KMail and in Kontact.
@@ -55,12 +59,8 @@ MessageLocator::~MessageLocator()
 
 void MessageLocator::markSelected()
 {
+    // From now on, any user input means "hands off the selection".
     mSelectedOnce = true;
-    if (!mFilterInstalled) {
-        // From now on, any user input means "hands off the selection".
-        qApp->installEventFilter(this);
-        mFilterInstalled = true;
-    }
 }
 
 bool MessageLocator::eventFilter(QObject *watched, QEvent *event)
@@ -69,7 +69,8 @@ bool MessageLocator::eventFilter(QObject *watched, QEvent *event)
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
     case QEvent::KeyPress:
-        if (!mFinished) {
+        mUserActed = true; // don't bring the user back to our folder
+        if (!mFinished && mSelectedOnce) {
             done();
         }
         break;
@@ -79,8 +80,9 @@ bool MessageLocator::eventFilter(QObject *watched, QEvent *event)
     return QObject::eventFilter(watched, event); // never swallow the event
 }
 
-void MessageLocator::locate(const Akonadi::Item &item, const QString &statusText)
+void MessageLocator::locate(const Akonadi::Item &item, const QString &statusText, bool startingUp)
 {
+    mStartingUp = startingUp;
     mItem = item;
     if (!mItem.parentCollection().isValid() && mItem.storageCollectionId() > 0) {
         mItem.setParentCollection(Akonadi::Collection(mItem.storageCollectionId()));
@@ -91,6 +93,8 @@ void MessageLocator::locate(const Akonadi::Item &item, const QString &statusText
         giveUp();
         return;
     }
+    qApp->installEventFilter(this);
+    mFilterInstalled = true;
     mElapsed.start();
     mQuiet.start();
     storePreselection();
@@ -136,6 +140,7 @@ void MessageLocator::storePreselection()
 
 void MessageLocator::openFolder()
 {
+    mSinceOpen.start();
     QDBusMessage msg = kmailCall(u"showFolder"_s);
     msg << QString::number(mItem.parentCollection().id());
     auto watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg), this);
@@ -232,7 +237,7 @@ void MessageLocator::poll()
         done();
         return;
     }
-    if (mElapsed.elapsed() > kTimeoutMs) {
+    if (mElapsed.elapsed() > (mStartingUp ? kStartupTimeoutMs : kTimeoutMs)) {
         if (mSelectedOnce) {
             done();
         } else {
@@ -243,8 +248,10 @@ void MessageLocator::poll()
 
     MessageList::Pane *pane = findPane();
     if (!pane || pane->currentFolder().id() != mItem.parentCollection().id()) {
-        if (mSelectedOnce) {
-            done(); // the user (or KMail) moved to another folder
+        if (mSelectedOnce && !mStartingUp) {
+            done(); // moved to another folder
+        } else if (!mUserActed && mSinceOpen.elapsed() > kReopenMs) {
+            openFolder();
         }
         return; // folder not open yet
     }
@@ -256,7 +263,7 @@ void MessageLocator::poll()
 
     if (isTargetCurrent(pane)) {
         markSelected();
-        if (mQuiet.elapsed() > kSettleMs) {
+        if (mQuiet.elapsed() > (mStartingUp ? kStartupSettleMs : kSettleMs)) {
             done();
         }
         return;
