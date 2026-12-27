@@ -102,8 +102,35 @@ system tray.
 
 ### Arch Linux
 
-A `PKGBUILD` is provided, so the plugin is managed by pacman like any other
-package.
+#### From the AUR
+
+The plugin is available in the AUR as
+[kmail-messageid](https://aur.archlinux.org/packages/kmail-messageid). Install
+it with an AUR helper, for example `paru`:
+
+```sh
+paru -S kmail-messageid
+```
+
+or without a helper (`base-devel` and `git` must already be installed):
+
+```sh
+git clone https://aur.archlinux.org/kmail-messageid.git
+cd kmail-messageid
+makepkg -si
+```
+
+Then restart KMail or Kontact and enable the plugin, as described above.
+
+If KMail no longer loads the plugin after a KMail / KDE PIM update and no
+updated package is available yet, build it again with
+`paru -S --rebuild kmail-messageid`, or with `makepkg -sif` in the cloned
+folder.
+
+#### From this repository
+
+A `PKGBUILD` that builds the local source tree is also provided, for example to
+try changes that have not been released yet.
 
 Build requirements:
 
@@ -114,9 +141,9 @@ Build requirements:
 - dependencies needed both to build and to run the plugin, also installed by
   `makepkg -s`: `kmail`, `messagelib`, `pimcommon`, `akonadi`, `akonadi-mime`,
   `kmime`, `ki18n`, `kxmlgui`, `kwidgetsaddons`, `kcoreaddons`, `kconfig`,
-  `qt6-base`.
+  `qt6-base`, `glibc`, `libstdc++`, `libgcc`.
 
-To build and install:
+To build and install, from the root of the source tree:
 
 ```sh
 cd packaging/arch

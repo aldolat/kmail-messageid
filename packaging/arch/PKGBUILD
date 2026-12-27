@@ -11,7 +11,8 @@ url="https://github.com/aldolat/kmail-messageid"
 arch=('x86_64')
 license=('GPL-2.0-or-later')
 depends=('kmail' 'messagelib' 'pimcommon' 'akonadi' 'akonadi-mime' 'kmime'
-         'ki18n' 'kxmlgui' 'kwidgetsaddons' 'kcoreaddons' 'kconfig' 'qt6-base')
+         'ki18n' 'kxmlgui' 'kwidgetsaddons' 'kcoreaddons' 'kconfig' 'qt6-base'
+         'glibc' 'libstdc++' 'libgcc')
 makedepends=('cmake' 'extra-cmake-modules' 'gettext')
 source=()
 sha256sums=()
